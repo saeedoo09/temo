@@ -6,6 +6,14 @@
 
 An Android app for pest-control site surveys: capture a top-down floor plan with the camera (ARCore) or draw it by hand, place traps and stations with automatic numbering, and export a PDF or image report.
 
+## لقطات / Screenshots
+
+<p>
+  <img src="docs/screenshots/history.jpg" width="260" alt="History — saved site surveys">
+  <img src="docs/screenshots/plan.jpg" width="260" alt="Plan detail — floor plan with placed items and summary">
+  <img src="docs/screenshots/settings.jpg" width="260" alt="Settings — capture and plan options">
+</p>
+
 ## العناصر / Item types
 
 | الرمز | النوع | الشكل الافتراضي |
