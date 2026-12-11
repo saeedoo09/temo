@@ -18,10 +18,29 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // Release signing key comes from CI secrets (never committed):
+        // TEMO_KEYSTORE_FILE points at the decoded keystore on the runner.
+        create("temo") {
+            val keystorePath = System.getenv("TEMO_KEYSTORE_FILE")
+            if (keystorePath != null) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("TEMO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TEMO_KEY_ALIAS")
+                keyPassword = System.getenv("TEMO_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (System.getenv("TEMO_KEYSTORE_FILE") != null) {
+                signingConfigs.getByName("temo")
+            } else {
+                // Local builds without the key fall back to the debug key.
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {
