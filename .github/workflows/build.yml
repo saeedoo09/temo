@@ -1,4 +1,3 @@
-# Trigger: register the Build workflow
 name: Build
 
 on:
@@ -10,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -29,12 +28,22 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug
+      - name: Decode signing keystore
+        env:
+          TEMO_KEYSTORE_BASE64: ${{ secrets.TEMO_KEYSTORE_BASE64 }}
+        run: echo "$TEMO_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/temo-signing.keystore"
 
-      - name: Upload debug APK
+      - name: Build release APK
+        env:
+          TEMO_KEYSTORE_FILE: ${{ runner.temp }}/temo-signing.keystore
+          TEMO_KEYSTORE_PASSWORD: ${{ secrets.TEMO_KEYSTORE_PASSWORD }}
+          TEMO_KEY_ALIAS: ${{ secrets.TEMO_KEY_ALIAS }}
+          TEMO_KEY_PASSWORD: ${{ secrets.TEMO_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: temo-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: temo-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
